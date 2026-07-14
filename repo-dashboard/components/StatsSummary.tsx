@@ -1,27 +1,31 @@
 import { Repository } from "@/types";
-import { getRiskLevel, getLanguages, getSensitiveFiles } from "@/lib/risk";
+import { summarizeRepository } from "@/lib/risk";
 import CriticalityBadge from "./CriticalityBadge";
+
 export default function StatsSummary({ repo }: { repo: Repository }) {
-const risk = getRiskLevel(repo);
-const languages = getLanguages(repo);
-const sensitive = getSensitiveFiles(repo);
-const stats = [
-{ label: "Fichiers", value: repo.files.length },
-{ label: "Langages", value: languages.length },
-{ label: "Fichiers sensibles", value: sensitive.length },
-];
-return (
-<div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-{stats.map(s => (
-<div key={s.label} className="border border-slate-200 rounded-lg p-4 bg-white">
-<p className="text-2xl font-bold text-slate-800">{s.value}</p>
-<p className="text-xs text-slate-500">{s.label}</p>
-</div>
-))}
-<div className="border border-slate-200 rounded-lg p-4 bg-white">
-<div className="mb-1"><CriticalityBadge level={risk} /></div>
-<p className="text-xs text-slate-500">Risque global</p>
-</div>
-</div>
-);
+  const summary = summarizeRepository(repo);
+  const stats = [
+    { label: "Fichiers", value: summary.fileCount },
+    { label: "Langages", value: summary.languages.length },
+    { label: "Fichiers sensibles", value: summary.sensitiveFileCount },
+    { label: "Fichiers critiques", value: summary.criticalFileCount },
+  ];
+
+  return (
+    <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      {stats.map((stat) => (
+        <div
+          key={stat.label}
+          className="rounded-lg border border-slate-200 bg-white p-4"
+        >
+          <p className="text-2xl font-bold text-slate-900">{stat.value}</p>
+          <p className="mt-1 text-xs text-slate-500">{stat.label}</p>
+        </div>
+      ))}
+      <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <CriticalityBadge level={summary.globalRisk} />
+        <p className="mt-2 text-xs text-slate-500">Risque global</p>
+      </div>
+    </section>
+  );
 }

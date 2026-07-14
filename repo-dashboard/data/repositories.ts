@@ -6,7 +6,7 @@ export const repositories: Repository[] = [
     slug: "payment-gateway-api",
     name: "payment-gateway-api",
     description:
-      "Service de traitement des paiements : orchestration des transactions et intégration PSP.",
+      "Service de traitement des paiements : orchestration des transactions et integration PSP.",
     owner: "fintech-core",
     visibility: "private",
     defaultBranch: "main",
@@ -45,7 +45,7 @@ export const repositories: Repository[] = [
     slug: "infra-terraform-modules",
     name: "infra-terraform-modules",
     description:
-      "Modules Terraform mutualisés pour le provisioning des environnements cloud.",
+      "Modules Terraform mutualises pour le provisioning des environnements cloud.",
     owner: "platform-ops",
     visibility: "internal",
     defaultBranch: "main",
@@ -64,7 +64,7 @@ export const repositories: Repository[] = [
     slug: "data-pipeline-etl",
     name: "data-pipeline-etl",
     description:
-      "Pipelines ETL Python pour l'agrégation des données produit.",
+      "Pipelines ETL Python pour l'agregation des donnees produit.",
     owner: "data-team",
     visibility: "private",
     defaultBranch: "develop",

@@ -9,10 +9,11 @@ const CRITICALITY_WEIGHT: Record<Criticality, number> = {
 
 export const CRITICALITY_LABEL: Record<Criticality, string> = {
   low: "Faible",
-  medium: "Modérée",
-  high: "Élevée",
+  medium: "Moderee",
+  high: "Elevee",
   critical: "Critique",
 };
+
 export function summarizeRepository(repo: Repository): RepoSummary {
   const languageMap = new Map<string, number>();
   let sensitiveFileCount = 0;
@@ -35,20 +36,32 @@ export function summarizeRepository(repo: Repository): RepoSummary {
     criticalFileCount,
     globalRisk: computeGlobalRisk(repo.files),
   };
-};
+}
+
+export function getRiskLevel(repo: Repository): Criticality {
+  return summarizeRepository(repo).globalRisk;
+}
+
+export function getLanguages(repo: Repository): string[] {
+  return summarizeRepository(repo).languages.map((item) => item.language);
+}
+
+export function getSensitiveFiles(repo: Repository): RepoFile[] {
+  return repo.files.filter((file) => file.sensitive);
+}
 
 export function computeGlobalRisk(files: RepoFile[]): Criticality {
   if (files.length === 0) return "low";
 
-  const hasCritical = files.some((f) => f.criticality === "critical");
-  const criticalRatio =
-    files.filter((f) => f.criticality === "critical").length / files.length;
-
+  const criticalCount = files.filter(
+    (file) => file.criticality === "critical"
+  ).length;
+  const criticalRatio = criticalCount / files.length;
   const avgWeight =
-    files.reduce((sum, f) => sum + CRITICALITY_WEIGHT[f.criticality], 0) /
+    files.reduce((sum, file) => sum + CRITICALITY_WEIGHT[file.criticality], 0) /
     files.length;
 
-  if (hasCritical && (criticalRatio >= 0.15 || avgWeight >= 2.6)) {
+  if (criticalCount > 0 && (criticalRatio >= 0.15 || avgWeight >= 2.6)) {
     return "critical";
   }
   if (avgWeight >= 2.2) return "high";
